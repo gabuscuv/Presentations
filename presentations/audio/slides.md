@@ -188,4 +188,3 @@ src: ../../slides/closing/questions.md
 ---
 src: ../../slides/closing/thank-you.md
 ---
----

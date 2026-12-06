@@ -3,6 +3,7 @@ transition: fade
 title: Domestic Motion Capture (Remastered)
 date: 2026-12-15
 author: Gaby Bustillo del Cuvillo
+listed: true
 paginate: true
 ---
 
@@ -260,5 +261,4 @@ src: ../../slides/closing/questions.md
 
 ---
 src: ../../slides/closing/thank-you.md
----
 ---
