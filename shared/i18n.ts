@@ -38,8 +38,10 @@ function loadLocaleMessages() {
 }
 
 export function createSlidevI18n() {
+  const locale = import.meta.env.BASE_URL.split('/').filter(Boolean)[1] ?? 'es'
+
   return createI18n({
-    locale: 'es',
+    locale,
     fallbackLocale: 'en',
     messages: loadLocaleMessages(),
   })

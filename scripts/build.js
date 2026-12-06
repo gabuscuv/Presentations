@@ -7,6 +7,8 @@ import { fileURLToPath } from 'url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, '..');
+const SITE_PATH = 'Presentations';
+const SITE_OUTPUT_PATH = '';
 
 const DIRS = {
   presentations: resolve(ROOT, 'presentations'),
@@ -20,6 +22,23 @@ const DIRS = {
   dist: resolve(ROOT, 'dist'),
   temp: resolve(ROOT, '.slidev-temp'),
 };
+
+function listLocales(presentationName) {
+  const localeDir = join(DIRS.presentations, presentationName, 'locales');
+  if (!existsSync(localeDir)) return [];
+  return readdirSync(localeDir, { withFileTypes: true })
+    .filter(entry => entry.isFile() && entry.name.endsWith('.yml'))
+    .map(entry => entry.name.slice(0, -4))
+    .sort();
+}
+
+function presentationBasePath(locale, presentationName) {
+  return `/${[SITE_PATH, locale, presentationName].filter(Boolean).join('/')}/`;
+}
+
+function presentationOutputPath(locale, presentationName) {
+  return join(DIRS.dist, SITE_OUTPUT_PATH, locale, presentationName);
+}
 
 // slide files and directories to symlink into presentation workspace
 const FILES = ['slides.md', 'locales', 'img'];
@@ -178,7 +197,7 @@ async function dev(presentationName) {
   if (!presentationName) {
     console.log('Available presentations:');
     presentations.forEach(p => console.log(`  - ${p}`));
-    console.log('\nUsage: npm run dev <presentation-name>');
+    console.log('\nUsage: pnpm run dev <presentation-name>');
     process.exit(1);
   }
 
@@ -198,6 +217,14 @@ async function build(presentationName, buildAll = false) {
 
   if (buildAll) {
     console.log('Building all presentations...');
+    const localesByPresentation = new Map(
+      presentations.map(name => [name, listLocales(name)])
+    );
+    for (const [name, locales] of localesByPresentation) {
+      if (locales.length === 0) {
+        throw new Error(`No locale files found for "${name}" in presentations/${name}/locales.`);
+      }
+    }
 
     // Clean dist
     if (existsSync(DIRS.dist)) {
@@ -206,16 +233,31 @@ async function build(presentationName, buildAll = false) {
     mkdirSync(DIRS.dist, { recursive: true });
 
     for (const name of presentations) {
-      console.log(`\nBuilding: ${name}`);
+      const locales = localesByPresentation.get(name);
       const workspace = setupWorkspace(name);
-      const outDir = join(DIRS.dist, name);
-      await runSlidev(workspace, 'build', ['--base', `/${name}/`, '--out', outDir]);
+      for (const locale of locales) {
+        console.log(`\nBuilding: ${name} (${locale})`);
+        const outDir = presentationOutputPath(locale, name);
+        await runSlidev(workspace, 'build', [
+          '--base',
+          presentationBasePath(locale, name),
+          '--out',
+          outDir,
+        ]);
+      }
     }
 
-    // Generate landing page
-    console.log('\nGenerating landing page...');
     const { generateLanding } = await import('./generate-landing.js');
-    await generateLanding(DIRS.dist, presentations);
+    const locales = [...new Set([...localesByPresentation.values()].flat())].sort();
+    for (const locale of locales) {
+      console.log(`\nGenerating ${locale} landing page...`);
+      const localePresentations = presentations.filter(name =>
+        localesByPresentation.get(name).includes(locale)
+      );
+      const siteDir = join(DIRS.dist, SITE_OUTPUT_PATH, locale);
+      mkdirSync(siteDir, { recursive: true });
+      await generateLanding(siteDir, localePresentations);
+    }
 
     console.log('\nBuild complete! Output in ./dist');
     return;
@@ -225,8 +267,8 @@ async function build(presentationName, buildAll = false) {
     console.log('Available presentations:');
     presentations.forEach(p => console.log(`  - ${p}`));
     console.log('\nUsage:');
-    console.log('  npm run build <presentation-name>  # Build single presentation');
-    console.log('  npm run build:all                  # Build all presentations');
+    console.log('  pnpm run build <presentation-name>  # Build all locales for one presentation');
+    console.log('  pnpm run build:all                  # Build all presentations and locales');
     process.exit(1);
   }
 
@@ -235,27 +277,48 @@ async function build(presentationName, buildAll = false) {
     process.exit(1);
   }
 
-  console.log(`Building: ${presentationName}`);
-  const workspace = setupWorkspace(presentationName);
-  const outDir = join(DIRS.dist, presentationName);
-
-  if (existsSync(outDir)) {
-    rmSync(outDir, { recursive: true });
+  const locales = listLocales(presentationName);
+  if (locales.length === 0) {
+    throw new Error(`No locale files found for "${presentationName}" in presentations/${presentationName}/locales.`);
   }
-
-  await runSlidev(workspace, 'build', ['--out', outDir]);
-  console.log(`\nBuild complete! Output in ./dist/${presentationName}`);
+  const workspace = setupWorkspace(presentationName);
+  for (const locale of locales) {
+    console.log(`\nBuilding: ${presentationName} (${locale})`);
+    const outDir = presentationOutputPath(locale, presentationName);
+    if (existsSync(outDir)) {
+      rmSync(outDir, { recursive: true });
+    }
+    await runSlidev(workspace, 'build', [
+      '--base',
+      presentationBasePath(locale, presentationName),
+      '--out',
+      outDir,
+    ]);
+  }
+  console.log(`\nBuild complete! Output in ./dist/${join(SITE_OUTPUT_PATH, '<locale>', presentationName)}`);
 }
 
-async function preview(presentationName) {
+async function preview(presentationName, requestedLocale) {
   const presentations = listPresentations();
 
   if (!presentationName) {
-    console.log('Usage: npm run preview <presentation-name>');
+    console.log('Usage: pnpm run preview <presentation-name> [locale]');
     process.exit(1);
   }
 
-  const outDir = join(DIRS.dist, presentationName);
+  if (!presentations.includes(presentationName)) {
+    console.error(`Presentation "${presentationName}" not found.`);
+    process.exit(1);
+  }
+
+  const locales = listLocales(presentationName);
+  const locale = requestedLocale || (locales.includes('es') ? 'es' : locales[0]);
+  if (!locale || !locales.includes(locale)) {
+    console.error(`Locale "${locale}" is not available for "${presentationName}". Available: ${locales.join(', ')}`);
+    process.exit(1);
+  }
+
+  const outDir = presentationOutputPath(locale, presentationName);
   if (!existsSync(outDir)) {
     console.error(`Build not found for "${presentationName}". Run build first.`);
     process.exit(1);
@@ -263,14 +326,19 @@ async function preview(presentationName) {
 
   // Preview from dist
   const workspace = setupWorkspace(presentationName);
-  await runSlidev(workspace, 'build', ['--out', outDir]);
+  await runSlidev(workspace, 'build', [
+    '--base',
+    presentationBasePath(locale, presentationName),
+    '--out',
+    outDir,
+  ]);
 }
 
 async function exportPdf(presentationName) {
   const presentations = listPresentations();
 
   if (!presentationName) {
-    console.log('Usage: npm run export <presentation-name>');
+    console.log('Usage: pnpm run export <presentation-name>');
     process.exit(1);
   }
 
@@ -318,7 +386,7 @@ switch (command) {
     build(args[1], buildAll);
     break;
   case 'preview':
-    preview(args[1]);
+    preview(args[1], args[2]);
     break;
   case 'export':
     exportPdf(args[1]);

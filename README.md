@@ -284,7 +284,13 @@ Deploy to any FTP server (shared hosting, VPS, etc.).
 pnpm run build:all
 ```
 
-Deploy the `dist/` folder to any static hosting.
+Deploy the `dist/` folder to GitHub Pages mounted at `/Presentations/`.
+The artifact contains the locale folders at its root because Pages supplies
+the `/Presentations/` prefix; generated asset URLs include that prefix.
+Each locale gets a landing page at `/Presentations/<locale>/`, with presentations
+published at `/Presentations/<locale>/<name>/<slide-number>`. Only locales with
+a corresponding `presentations/<name>/locales/<locale>.yml` file are built for
+that presentation.
 
 ## Commands
 
