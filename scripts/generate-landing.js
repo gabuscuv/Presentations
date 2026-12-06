@@ -288,6 +288,104 @@ export async function generateLanding(distDir, presentationNames) {
   console.log(`Landing page generated: ${outPath}`);
 }
 
+export async function generateLanguageSelector(distDir, locales, sitePath = '') {
+  const languageNames = new Intl.DisplayNames(['en'], { type: 'language' });
+  const options = locales.map(locale => {
+    const name = locale === 'es'
+      ? 'Español'
+      : languageNames.of(locale) || locale;
+    const href = `/${[...sitePath.split('/'), locale].filter(Boolean).map(encodeURIComponent).join('/')}/`;
+    return `<a href="${escapeHtml(href)}">
+      <span>${escapeHtml(name)}</span>
+      <span class="code">${escapeHtml(locale)}</span>
+    </a>`;
+  }).join('\n');
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Choose a language | Presentations</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f0f0f;
+      color: #e0e0e0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+    }
+
+    main {
+      width: min(100%, 34rem);
+    }
+
+    h1 {
+      margin: 0 0 0.5rem;
+      font-size: clamp(2rem, 8vw, 3rem);
+    }
+
+    p {
+      margin: 0 0 2rem;
+      color: #aaa;
+    }
+
+    nav {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      border: 1px solid #343434;
+      border-radius: 0.75rem;
+      background: #1a1a1a;
+      color: inherit;
+      font-size: 1.1rem;
+      text-decoration: none;
+    }
+
+    a:hover, a:focus-visible {
+      border-color: #3b82f6;
+      outline: none;
+    }
+
+    .code {
+      color: #888;
+      font-size: 0.875rem;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Presentations</h1>
+    <p>Choose a language</p>
+    <nav aria-label="Select language">
+      ${options}
+    </nav>
+  </main>
+</body>
+</html>`;
+
+  const outPath = join(distDir, 'index.html');
+  writeFileSync(outPath, html);
+  console.log(`Language selector generated: ${outPath}`);
+}
+
 // Allow running directly
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { readdirSync } = await import('fs');

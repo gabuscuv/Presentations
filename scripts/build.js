@@ -247,7 +247,7 @@ async function build(presentationName, buildAll = false) {
       }
     }
 
-    const { generateLanding } = await import('./generate-landing.js');
+    const { generateLanding, generateLanguageSelector } = await import('./generate-landing.js');
     const locales = [...new Set([...localesByPresentation.values()].flat())].sort();
     for (const locale of locales) {
       console.log(`\nGenerating ${locale} landing page...`);
@@ -258,6 +258,7 @@ async function build(presentationName, buildAll = false) {
       mkdirSync(siteDir, { recursive: true });
       await generateLanding(siteDir, localePresentations);
     }
+    await generateLanguageSelector(join(DIRS.dist, SITE_OUTPUT_PATH), locales, SITE_PATH);
 
     console.log('\nBuild complete! Output in ./dist');
     return;
