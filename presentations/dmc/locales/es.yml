@@ -1,0 +1,137 @@
+es:
+  domesticMotionCapture:
+    title: "Captura de Movimiento Doméstica (Remasterizada)"
+    author: "Gaby Bustillo del Cuvillo"
+    originalDate: "2023/12/15"
+
+    history:
+      title: "Historia del Tracking Doméstico"
+      kinect: "Kinect 360 OpenNI (+ Comunidad MMD)"
+      vtubers: "El auge de los VTubers (Kizuna AI)"
+      hololive: "El boom de los streamers virtuales (Hololive)"
+
+    types:
+      title: "Tipos de Captura de Movimiento"
+      dof6: "Basada en 6DoF"
+      dof6_pros: "La más precisa y fiable"
+      dof6_cons: "La más cara; problemas de oclusión"
+      imu: "Basada en IMU"
+      imu_desc: "Utiliza acelerómetros, giroscopios y, en ocasiones, magnetómetros, junto con algoritmos de IA o estimación"
+      imu_pros: "Más barata, fácil de configurar y sin problemas de oclusión visual"
+      imu_cons: "Se basa en estimaciones; puede fallar"
+      visual: "Basada en visión artificial"
+      visual_pros: "La opción más barata o apta para soluciones caseras"
+      visual_cons: "Poco fiable a largo plazo; capacidades limitadas"
+
+    examples6dof:
+      title: "Ejemplos de 6DoF"
+      controllers: "Cualquier mando de VR"
+      controllers_pros: "Barato, porque probablemente ya tengas uno"
+      lighthouse: "Dispositivos Lighthouse dedicados (Vive Trackers / Tundra Trackers)"
+      lighthouse_pros: "Probablemente las soluciones de tracking más avanzadas"
+      lighthouse_cons: "Configuración inicial cara si no tienes ya unas Vive o Index"
+      ultimate: "Vive Trackers Ultimate"
+      ultimate_pros: "Más baratos que una configuración Lighthouse; no requieren estaciones base fijas"
+      ultimate_cons: "Sin compatibilidad con OpenXR/PC en su lanzamiento; recuperación del tracking algo problemática"
+
+    examples3dof:
+      title: "Ejemplos de 3DoF"
+      mocopi: "Mocopi (Sony)"
+      mocopi_pros: "Producción continua y disponibilidad internacional"
+      mocopi_cons: "Solo para móviles; demasiado lento para VR en tiempo real"
+      slime: "SlimeVR"
+      slime_pros: "IMU avanzada; barato; código abierto"
+      slime_cons: "Solo disponible mediante reserva anticipada"
+      owo: "owoTrackVR (clon de SlimeVR)"
+      owo_pros: "Gratis (utiliza móviles Android)"
+      owo_cons: "Requiere 3 móviles ligeros y sus correspondientes correas"
+      haitora: "HaitoraX"
+      haitora_pros: "Solo necesitas cargar una batería"
+      haitora_cons: "¿Demasiados cables?"
+
+    visualExamples:
+      title: "Ejemplos de Visión Artificial"
+      mocap4all: "Mocap4All"
+      mocap4all_pros: "Necesitas un buen número de cámaras"
+      mocap4all_cons: "Utiliza aprendizaje automático; los resultados son impredecibles"
+      amethyst: "Amethyst"
+      amethyst_pros: "Barato y fiable"
+      april: "AprilTags"
+      april_pros: "Barato"
+      april_cons: "Poco fiable"
+
+    table:
+      title: "Tabla Comparativa"
+
+    software:
+      title: "En cuanto al Software"
+      weird: "Es bastante peculiar"
+      weird_desc:
+        - "Existen multitud de protocolos, desde API de VR (OpenVR/OpenXR) hasta protocolos de comunicación (OSC/VMC) y formatos propietarios (p. ej., Mocopi BVH)."
+        - "La compatibilidad varía considerablemente entre dispositivos y protocolos."
+        - "Unreal Engine ofrece soporte nativo para utilizar Vive Trackers como puntos de tracking de cámaras o mallas."
+        - "Unity también admite tracking humanoide (por lo que tengo entendido)."
+        - "Existen muchos flujos de trabajo posibles, pero hoy me centraré en el mío."
+
+    vmc:
+      title: "Virtual Motion Capture - sh_akira"
+      steamvr: "Utiliza la API de SteamVR"
+      osc: "Admite OSC externo y exporta OSC mediante VMCP"
+      mocopi: "Compatible con Mocopi"
+      lip: "Compatible con el tracking labial de Vive"
+      eye: "Compatible con el seguimiento ocular de Vive/Tobii"
+      unity: "Plugin para Unity (VMC4U)"
+      unreal: "Plugin para Unreal (EVMC4UE)"
+      opensource: "Código abierto"
+
+    vmcConnectivity:
+      title: "Interconectividad de VMC"
+
+    osc:
+      title1: "OSC o VMCP (1)"
+      title2: "OSC o VMCP (2)"
+
+    funfact:
+      funfact_title: "Por cierto, ¿sabías que OSC significa"
+      funfact: "Open Sound Control?"
+      funfact_desc:
+        - "Curiosamente, gran parte del ecosistema japonés de tracking corporal depende de OSC (Open Sound Control), a pesar de que originalmente fue diseñado para la comunicación de audio."
+        - "Gracias a su formato de mensajes ligero y su baja latencia, resulta ser una opción bastante adecuada para transmitir datos de tracking en tiempo real."
+        - "(Al menos, esa es mi teoría.)"
+
+    face:
+      title: "Seguimiento Facial"
+      vive: "Utilizar Vive Face Tracker + un visor HMD con seguimiento ocular"
+      vive_cons: "Caro"
+      livelink: "Utilizar LiveLink Face"
+      livelink_pros: "Gratis; utiliza ARKit/FaceID"
+      livelink_cons: "Requiere iOS + Unreal"
+      ifacial: "iFacialMocap (ARKit)"
+      ifacial_pros: "Utiliza el protocolo VMC"
+      meowface: "Tracking facial mediante cámara Android (MeowFace)"
+      meowface_pros: "Utiliza el protocolo VMC"
+
+    hands:
+      title: "Seguimiento de Manos"
+      opengloves: "OpenGloves"
+      opengloves_pros: "Código abierto"
+      opengloves_cons: "Requiere montaje DIY; no existe un producto comercial y necesita tracking 6DoF adicional"
+      quest: "Seguimiento de manos de Quest 3/2"
+      quest_pros: "Incluido con Quest"
+      quest_cons: "Problemas de oclusión visual al realizar tracking en 360°"
+      knuckles: "Mandos Valve Index (Knuckles)"
+      leap: "Leap Motion (Probablemente abandonado)"
+
+    ragdolls:
+      title: "Ragdolls"
+
+    workflow:
+      title: "Mi flujo de trabajo"
+      hi: "Hola"
+
+    results:
+      title: "Resultados"
+      title2: "Resultados 2 (Versión antigua)"
+
+    closing:
+      title: "Conclusión"
